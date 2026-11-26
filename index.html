@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,-appl
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 button,select,input[type=number],input:not([type]){font:inherit;font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 button{cursor:pointer}button:hover{border-color:var(--mu)}button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card));font-weight:600}
-button.go{background:var(--ok);color:#fff;border-color:var(--ok)}button.stop{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}button.go{background:var(--ok);color:#fff;border-color:var(--ok)}button.stop{background:var(--bad);color:#fff;border-color:var(--bad)}
 input[type=number]{width:62px}input[type=range]{vertical-align:middle;width:90px}label{font-size:11px;color:var(--mu)}label.ck{display:inline-flex;align-items:center;gap:3px;color:var(--tx)}
 h2{font-size:.9rem;margin:0 0 6px}.m{color:var(--mu);font-size:11.5px;margin:4px 0 0}.ok{color:var(--ok)}.bad{color:var(--bad)}
 .bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;align-items:center}
@@ -66,16 +66,17 @@ textarea{width:100%;height:80px;font:11px monospace;background:var(--bg);color:v
 <div id="app">
 <header id="hd">
  <div class="brand"><b id="ttl">Editor de projeto de irrigação</b><span id="sub">Planta + 3D · medidas em metros</span></div>
- <div class="seg" id="views"><button id="vb" class="on">Planta + 3D</button><button id="vpl">Planta</button><button id="v3d">3D</button></div>
+ <span class="seg ed"><button id="undo" title="Desfazer (Ctrl+Z)">↶ Desfazer</button><button id="redo" title="Refazer (Ctrl+Y)">↷ Refazer</button></span><div class="seg" id="views"><button id="vb" class="on">Planta + 3D</button><button id="vpl">Planta</button><button id="v3d">3D</button></div>
  <div class="hr">
   <button id="auto" title="Girar o 3D automaticamente">🎥 Girar</button><button id="xr" title="Ver a tubulação enterrada (solo transparente)">🕳 Raio-X</button>
   <select id="gw" class="ed" title="Estado do gramado"><option value="a">Gramado: automático</option><option value="1">Gramado verde</option><option value="0">Gramado seco</option></select>
-  <details class="pd ed"><summary title="Ajuda">❓ Ajuda</summary><div class="pop"><p class="m" id="hint" style="margin:0">Fluxo: 1) coloque fontes (bomba e/ou ponto de água), válvulas e aspersores; 2) clique em “⚡ Gerar tubulação” (contorna paredes e casas, poucas curvas) ou desenhe à mão: Setor = Geral para a tubulação principal e 1, 2… para os setores; 3) ajuste arrastando vértices (duplo-clique no trecho cria vértice). Pode haver várias bombas, vários pontos de água, ou só pontos de água. Áreas: escolha o tipo (gramado, canteiro, horta, canteiro elevado, rua, lote), selecione a área e gere a irrigação (rotor, difusor, micro, gotejo, porosa, perfurado, borbulhador). Precisão: grade até 1 cm, ímã nos pontos e, ao desenhar parede/área/tubo, digite a medida (ex.: 4,35) e Enter. Cantos arredondados: selecione o vértice e use “Arredondar este canto”. Casa de esquina: “⌂ Casa (pontos)” ou o modelo pronto na aba Projeto.</p></div></details>
+  <details class="pd ed"><summary title="Ajuda">❓ Ajuda</summary><div class="pop"><p class="m" id="hint" style="margin:0">Fluxo: 1) coloque fontes (bomba e/ou ponto de água), válvulas e aspersores; 2) clique em “⚡ Gerar tubulação” (contorna paredes e casas, poucas curvas) ou desenhe à mão: Setor = Geral para a tubulação principal e 1, 2… para os setores; 3) ajuste arrastando vértices (duplo-clique no trecho cria vértice). Pode haver várias bombas, vários pontos de água, ou só pontos de água. Áreas: escolha o tipo (gramado, canteiro, horta, canteiro elevado, rua, lote), selecione a área e gere a irrigação (rotor, difusor, micro, gotejo, porosa, perfurado, borbulhador). Precisão: grade até 1 cm, ímã nos pontos e, ao desenhar parede/área/tubo, digite a medida (ex.: 4,35) e Enter. Cantos arredondados: selecione o vértice e use “Arredondar este canto”. Casa de esquina: “⌂ Casa (pontos)” ou o modelo pronto na aba Projeto. Vários itens: Shift+clique soma ao grupo, ou use a ferramenta ▣ Caixa e arraste; mova arrastando, com as setas do teclado ou digitando Δx/Δz; Delete exclui o grupo. Ctrl+Z desfaz e Ctrl+Y refaz.</p></div></details>
   <button id="pv" class="ed" title="Ver como o cliente vai ver">👁 Cliente</button><button id="nt" class="ed" title="Abrir a versão do cliente em nova aba (depois Ctrl+S)">🔗 Nova aba</button><button id="xp" class="ed go" title="Gerar o HTML do cliente">📤 Gerar HTML</button>
  </div>
 </header>
 <div id="ctx" class="ed">
  <span class="grp" title="Precisão do desenho"><label>Grade</label><select id="gs"><option value="1">1 m</option><option value="0.5">0,5 m</option><option value="0.25">0,25 m</option><option value="0.1" selected>0,10 m</option><option value="0.05">0,05 m</option><option value="0.01">0,01 m</option></select><button id="gz" title="Aproximar até a grade ficar visível">🔍</button><label class="ck"><input type="checkbox" id="sn" checked>encaixar</label><label class="ck"><input type="checkbox" id="mg" checked>ímã</label></span>
+ <span class="grp" data-tools="box"><label>Selecionar</label><select id="sf"><option value="all">Tudo</option><option value="eq">Equipamentos</option><option value="tub">Tubulação</option><option value="obra">Paredes, áreas e casas</option></select></span>
  <span class="grp" data-tools="valve head pipe"><label>Setor</label><select id="sa"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="0">Geral (tubulação principal)</option></select></span>
  <span class="grp" data-tools="head"><label>Emissor</label><select id="et"><option value="rotor">Rotor / MP Rotator</option><option value="spray">Difusor pop-up</option><option value="micro">Microaspersor</option><option value="borb">Borbulhador</option></select><label>Arco</label><select id="ar"><option>45</option><option>60</option><option>90</option><option selected>180</option><option>270</option><option>360</option></select></span>
  <span class="grp" data-tools="area arear circ"><label>Tipo de área</label><select id="ak"><option value="g">Gramado</option><option value="c">Canteiro</option><option value="h">Horta</option><option value="e">Canteiro elevado</option><option value="r">Rua / calçada</option><option value="l">Lote (contorno)</option></select></span>
@@ -87,7 +88,7 @@ textarea{width:100%;height:80px;font:11px monospace;background:var(--bg);color:v
 </div>
 <div id="main">
  <nav id="tools" class="ed">
-  <button data-t="sel" class="on" title="Selecionar e mover itens"><i>☝</i><span>Selecionar</span></button><hr>
+  <button data-t="sel" class="on" title="Selecionar e mover itens (Shift+clique soma ao grupo)"><i>☝</i><span>Selecionar</span></button><button data-t="box" title="Seleção em caixa: arraste para selecionar vários itens"><i>▣</i><span>Caixa</span></button><hr>
   <button data-t="rect" title="Casa retangular (arraste)"><i>▭</i><span>Casa</span></button>
   <button data-t="house" title="Casa por pontos (L, ponta arredondada...)"><i>⌂</i><span>Casa pontos</span></button>
   <button data-t="wall" title="Parede (clique os pontos)"><i>▬</i><span>Parede</span></button>
@@ -158,7 +159,32 @@ const dripQ=t=>t==='gotej'?C('dq')/C('de')/60:t==='perf'?C('fq'):C('pq2')/60,bed
 const fl=h=>(EM()[h.k||'rotor']||EM().rotor).q*h.arc/360;
 const secFlow=s=>M.heads.filter(h=>h.s===s).reduce((t,h)=>t+fl(h),0)+M.drips.filter(d=>d.s===s).reduce((t,d)=>t+plen(d.pts)*dripQ(d.t),0);
 function buildCfg(){$('cfg').innerHTML=CF.map(([k,n])=>'<label>'+n+'</label><input type="number" step="any" id="c_'+k+'" value="'+C(k)+'">').join('');CF.forEach(([k])=>$('c_'+k).onchange=e=>{M.cfg[k]=parseFloat(e.target.value)||0;chg()})}
-function chg(){dirty=true;stats();ui();if(!document.body.classList.contains('cl'))try{localStorage.setItem('irr_model',JSON.stringify(M))}catch(e){}}
+let msel=[];
+const MT={h:()=>M.heads,v:()=>M.valves,s:()=>M.srcs,tp:()=>M.taps,w:()=>M.walls,a:()=>M.areas,hs:()=>M.houses,pi:()=>M.pipes,di:()=>M.drips};
+const T2={h:'h',v:'v',s:'s',tp:'tp',w:'w',wp:'w',a:'a',ap:'a',hs:'hs',hp:'hs',pi:'pi',pp:'pi',di:'di'};
+const refOf=h=>{const t=h&&T2[h.t];if(!t)return null;const o=MT[t]()[h.i];return o?{t,o}:null},selOf=r=>({t:r.t,i:MT[r.t]().indexOf(r.o)});
+function moveRef(r,dx,dz){const o=r.o,t=r.t,q=v=>Math.round(v*1000)/1000;if(t==='h'||t==='v'||t==='s'||t==='tp'){o.x=q(o.x+dx);o.z=q(o.z+dz)}else if(t==='w'){o.a=[q(o.a[0]+dx),q(o.a[1]+dz)];o.b=[q(o.b[0]+dx),q(o.b[1]+dz)]}else o.pts=o.pts.map(p=>[q(p[0]+dx),q(p[1]+dz)])}
+function toggleSel(r){const i=msel.findIndex(x=>x.o===r.o);if(i>=0)msel.splice(i,1);else{if(msel.length===0&&sel){const r0=refOf(sel);if(r0&&r0.o!==r.o)msel.push(r0)}msel.push(r)}sel=msel.length===1?selOf(msel[0]):null}
+function delMulti(){if(!msel.length)return;const S=new Set(msel.map(r=>r.o));msel.filter(r=>r.t==='a').forEach(r=>clearIrr(r.o));['heads','valves','srcs','taps','walls','areas','houses','pipes','drips'].forEach(k=>{M[k]=M[k].filter(x=>!S.has(x))});msel=[];sel=null;chg()}
+function dupMulti(){const nm=[];msel.forEach(r=>{const o=JSON.parse(JSON.stringify(r.o));delete o.ar;if(r.t==='a'){o.id=uid();delete o.irr}moveRef({t:r.t,o},1,1);MT[r.t]().push(o);nm.push({t:r.t,o})});msel=nm;sel=null;chg()}
+function selAll(){msel=[];Object.keys(MT).forEach(t=>MT[t]().forEach(o=>msel.push({t,o})));sel=msel.length===1?selOf(msel[0]):null;ui()}
+const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),segInt=(a,b,c,d)=>(orient(a,b,c)>0)!==(orient(a,b,d)>0)&&(orient(c,d,a)>0)!==(orient(c,d,b)>0);
+function boxFind(a,b){const r={x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1])},inR=q=>q[0]>=r.x0&&q[0]<=r.x1&&q[1]>=r.z0&&q[1]<=r.z1,E=[[[r.x0,r.z0],[r.x1,r.z0]],[[r.x1,r.z0],[r.x1,r.z1]],[[r.x1,r.z1],[r.x0,r.z1]],[[r.x0,r.z1],[r.x0,r.z0]]],segX=(p,q)=>inR(p)||inR(q)||E.some(e=>segInt(p,q,e[0],e[1])),out=[];
+ ['h','v','s','tp'].forEach(t=>MT[t]().forEach(o=>{if(inR([o.x,o.z]))out.push({t,o})}));M.walls.forEach(o=>{if(segX(o.a,o.b))out.push({t:'w',o})});
+ ['pi','di'].forEach(t=>MT[t]().forEach(o=>{if(o.pts.some((q,j)=>j&&segX(o.pts[j-1],q)))out.push({t,o})}));['a','hs'].forEach(t=>MT[t]().forEach(o=>{if(o.pts.every(inR))out.push({t,o})}));
+ const F=$('sf').value,grp={h:'eq',v:'eq',s:'eq',tp:'eq',pi:'tub',di:'tub',w:'obra',a:'obra',hs:'obra'};return F==='all'?out:out.filter(x=>grp[x.t]===F)}
+function finishBox(){const d=drag,a=d.a,b=d.b,tiny=Math.abs(a[0]-b[0])<.05&&Math.abs(a[1]-b[1])<.05;let f=tiny?[]:boxFind(a,b);if(d.add)f=msel.concat(f.filter(x=>!msel.some(y=>y.o===x.o)));msel=f;sel=f.length===1?selOf(f[0]):null;ui();if(f.length)tab('item')}
+function multiUI(el){const c={},N={h:'aspersores',v:'válvulas',s:'fontes',tp:'torneiras',w:'paredes',a:'áreas',hs:'casas',pi:'tubulações',di:'linhas de gotejo'};msel.forEach(r=>c[r.t]=(c[r.t]||0)+1);
+ el.innerHTML='<p style="margin:0"><b>'+msel.length+' itens selecionados</b></p><p class="m">'+Object.entries(c).map(([k,v])=>v+' '+N[k]).join(' · ')+'</p><div class="bar"><label>Mover Δx</label><input type="number" id="mdx" value="0" step="0.1"><label>Δz</label><input type="number" id="mdz" value="0" step="0.1"><button id="mgo" class="go">Mover</button></div><div class="bar"><button id="mdup">Duplicar (+1 m)</button><button id="mdel" class="stop">Excluir selecionados</button><button id="mclr">Limpar seleção</button></div><p class="m">Arraste qualquer item selecionado para mover o grupo. Setas do teclado movem pela grade (Shift = 10×). Shift+clique soma ou tira itens; a ferramenta ▣ Caixa seleciona arrastando.</p>';
+ $('mgo').onclick=()=>{const dx=parseFloat($('mdx').value)||0,dz=parseFloat($('mdz').value)||0;msel.forEach(r=>moveRef(r,dx,dz));chg()};$('mdel').onclick=delMulti;$('mdup').onclick=dupMulti;$('mclr').onclick=()=>{msel=[];sel=null;ui()}}
+// ---- desfazer / refazer ----
+let HS=[],HI=-1;
+const snapM=()=>JSON.stringify(M,(k,v)=>k==='wet'||k==='xray'?undefined:v);
+function histUI(){const u=$('undo'),r=$('redo');if(u)u.disabled=HI<=0;if(r)r.disabled=HI>=HS.length-1}
+function histPush(){const s=snapM();if(HS[HI]===s)return;HS=HS.slice(0,HI+1);HS.push(s);if(HS.length>80)HS.shift();HI=HS.length-1;histUI()}
+function histApply(i){const x=M.xray;M=norm(JSON.parse(HS[i]));M.xray=x;HI=i;sel=null;msel=[];dirty=true;stats();ui();try{localStorage.setItem('irr_model',JSON.stringify(M))}catch(e){}histUI();toast(i<HI?'':'')}
+function undo(){if(HI>0){histApply(HI-1);toast('Desfeito')}}function redo(){if(HI<HS.length-1){histApply(HI+1);toast('Refeito')}}
+function chg(){msel=msel.filter(r=>MT[r.t]().includes(r.o));dirty=true;stats();ui();if(!document.body.classList.contains('cl'))histPush();if(!document.body.classList.contains('cl'))try{localStorage.setItem('irr_model',JSON.stringify(M))}catch(e){}}
 function autoArea(a,s,kk){kk=kk||'rotor';const xs=a.pts.map(p=>p[0]),zs=a.pts.map(p=>p[1]),x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,d=Math.max(...zs)-z0,r=EM()[kk].r,lat=d>w,len=lat?d:w,dep=lat?w:d,n=Math.ceil(len/r-1e-9),rows=dep>r*1.15?2:1;
  for(let k=0;k<rows;k++)for(let i=0;i<n;i++){const t=(i+.5)/n,o=k?dep-.35:.35;M.heads.push(lat?{x:x0+o,z:z0+t*len,s,arc:180,dir:k?180:0,r,k:kk,ar:a.id}:{x:x0+t*len,z:z0+o,s,arc:180,dir:k?270:90,r,k:kk,ar:a.id})}}
 function inPoly(a){const xs=a.pts.map(p=>p[0]),zs=a.pts.map(p=>p[1]);return{x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}}
@@ -204,7 +230,7 @@ function autoRoute(quiet){const msgx=t=>{if(!quiet)$('msg').textContent=t};if(!S
 const pc=$('p'),ctx=pc.getContext('2d');let dpr=1;
 const S2W=(px,py)=>[(px-view.x)/view.k,(py-view.y)/view.k],W2S=(x,z)=>[x*view.k+view.x,z*view.k+view.y];
 function pt(e){const b=pc.getBoundingClientRect(),w=S2W(e.clientX-b.left,e.clientY-b.top),gs=parseFloat($('gs').value)||.5,st=$('sn').checked?gs:.01,r=v=>Math.round(Math.round(v/st)*st*1000)/1000;let q=[r(w[0]),r(w[1])];
- if($('mg').checked&&tool!=='sel'&&tool!=='hand'){let bd=10/view.k,bq=null;const A=(x,z)=>{const d=Math.hypot(x-w[0],z-w[1]);if(d<bd){bd=d;bq=[x,z]}};M.walls.forEach(o=>{A(o.a[0],o.a[1]);A(o.b[0],o.b[1])});M.areas.forEach(a=>a.pts.forEach(p=>A(p[0],p[1])));P_().forEach(pp=>pp.pts.forEach(p=>A(p[0],p[1])));S_().forEach(o=>A(o.x,o.z));M.valves.forEach(o=>A(o.x,o.z));M.taps.forEach(o=>A(o.x,o.z));if(bq)q=bq}
+ if($('mg').checked&&tool!=='sel'&&tool!=='hand'&&tool!=='box'){let bd=10/view.k,bq=null;const A=(x,z)=>{const d=Math.hypot(x-w[0],z-w[1]);if(d<bd){bd=d;bq=[x,z]}};M.walls.forEach(o=>{A(o.a[0],o.a[1]);A(o.b[0],o.b[1])});M.areas.forEach(a=>a.pts.forEach(p=>A(p[0],p[1])));P_().forEach(pp=>pp.pts.forEach(p=>A(p[0],p[1])));S_().forEach(o=>A(o.x,o.z));M.valves.forEach(o=>A(o.x,o.z));M.taps.forEach(o=>A(o.x,o.z));if(bq)q=bq}
  return q}
 function hit(p){const t=12/view.k;let b=null,bd=t;const A=(x,z,o)=>{const d=Math.hypot(x-p[0],z-p[1]);if(d<bd){bd=d;b=o}};
  if(sel&&sel.t==='h'&&M.heads[sel.i]){const h=M.heads[sel.i],r=h.r||5;for(const[w,a,m]of[['s',h.dir-h.arc/2,1],['e',h.dir+h.arc/2,1],['d',h.dir,.6]]){const x=h.x+Math.cos(a*Math.PI/180)*r*m,z=h.z+Math.sin(a*Math.PI/180)*r*m;if(Math.hypot(x-p[0],z-p[1])<t*1.3)return{t:'ha',i:sel.i,w}}}
@@ -241,7 +267,12 @@ function fin(){if(tool==='house'&&tmp.length>=3){M.houses.push({name:'Casa',pts:
 const sa=()=>+$('sa').value||1;
 pc.addEventListener('pointerdown',e=>{pc.setPointerCapture(e.pointerId);const p=pt(e);mw=p;
  if(tool==='hand'||e.button){drag={m:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};return}
- if(tool==='sel'){const hh=hit(p);if(hh&&hh.t==='ha'){drag={m:'mv',h:hh,l:p};return}sel=hh;drag=sel?{m:'mv',h:sel,l:p}:{m:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};ui();if(sel)tab('item');return}
+ if(tool==='sel'||tool==='box'){const hh=tool==='box'?null:hit(p);if(hh&&hh.t==='ha'){drag={m:'mv',h:hh,l:p};return}const r=hh?refOf(hh):null,sh=e.shiftKey||e.ctrlKey||e.metaKey;
+  if(sh&&r){toggleSel(r);drag=null;ui();tab('item');return}
+  if(r&&msel.length>1&&msel.some(x=>x.o===r.o)){drag={m:'mvall',l:p};return}
+  if(hh){sel=hh;msel=r?[r]:[];drag={m:'mv',h:sel,l:p};ui();tab('item');return}
+  if(tool==='box'||sh){drag={m:'box',a:p,b:p,add:sh};return}
+  sel=null;msel=[];drag={m:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};ui();return}
  if(tool==='del'){del(hit(p));return}
  if(tool==='pump'||tool==='water'){S_().push({x:p[0],z:p[1],t:tool==='pump'?'p':'w',q:tool==='pump'?g('pq'):g('wq')});chg();return}
  if(tool==='valve'){M.valves.push({x:p[0],z:p[1],s:sa()});chg();return}
@@ -255,7 +286,7 @@ pc.addEventListener('pointerdown',e=>{pc.setPointerCapture(e.pointerId);const p=
 pc.addEventListener('dblclick',e=>{const p=pt(e);if(tool==='wall')endTmp();else if(tool==='area'||tool==='house'){tmp.pop();fin()}else if(tool==='pipe')finPipe(1);else if(tool==='sel'){const h=hit(p);if(h&&h.t==='pi'){P_()[h.i].pts.splice(h.j+1,0,p);sel={t:'pp',i:h.i,j:h.j+1};chg()}}});
 pc.addEventListener('pointermove',e=>{const p=pt(e);mw=p;if(!drag)return;
  if(drag.m==='pan'){view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy}
- else if(drag.m==='rect'||drag.m==='circ')drag.b=p;
+ else if(drag.m==='rect'||drag.m==='circ'||drag.m==='box')drag.b=p;else if(drag.m==='mvall'){const dx=p[0]-drag.l[0],dz=p[1]-drag.l[1];drag.l=p;msel.forEach(r=>moveRef(r,dx,dz));dirty=true;stats()}
  else if(drag.m==='mv'){const h=drag.h,dx=p[0]-drag.l[0],dz=p[1]-drag.l[1];drag.l=p;
   if(h.t==='ha'){const o=M.heads[h.i],a=((Math.atan2(p[1]-o.z,p[0]-o.x)*180/Math.PI)%360+360)%360,sn=e.shiftKey?1:5,A=Math.round(a/sn)*sn;
    if(h.w==='d')o.dir=A;else{const s0=o.dir-o.arc/2,e0=o.dir+o.arc/2;let ar;if(h.w==='e'){ar=((A-s0)%360+360)%360;if(ar<sn)ar=360;o.arc=Math.max(5,ar);o.dir=s0+o.arc/2}else{ar=((e0-A)%360+360)%360;if(ar<sn)ar=360;o.arc=Math.max(5,ar);o.dir=e0-o.arc/2}}
@@ -263,13 +294,19 @@ pc.addEventListener('pointermove',e=>{const p=pt(e);mw=p;if(!drag)return;
   else if(h.t==='wp')M.walls[h.i][h.j]=p;else if(h.t==='pp')P_()[h.i].pts[h.j]=p;else if(h.t==='pi')P_()[h.i].pts=P_()[h.i].pts.map(q=>[q[0]+dx,q[1]+dz]);else if(h.t==='ap')M.areas[h.i].pts[h.j]=p;else if(h.t==='hp')M.houses[h.i].pts[h.j]=p;else if(h.t==='hs')M.houses[h.i].pts=M.houses[h.i].pts.map(q=>[q[0]+dx,q[1]+dz]);
   else if(h.t==='w'){const w=M.walls[h.i];w.a=[w.a[0]+dx,w.a[1]+dz];w.b=[w.b[0]+dx,w.b[1]+dz]}else if(h.t==='a')M.areas[h.i].pts=M.areas[h.i].pts.map(q=>[q[0]+dx,q[1]+dz]);
   dirty=true;stats()}});
-pc.addEventListener('pointerup',()=>{if(drag&&drag.m==='circ'){const a=drag.a,r=Math.hypot(drag.b[0]-a[0],drag.b[1]-a[1]);if(r>.2){const N=Math.max(16,Math.min(96,Math.round(r*12))),q=[];for(let k=0;k<N;k++){const t=k/N*2*Math.PI;q.push([Math.round((a[0]+Math.cos(t)*r)*1000)/1000,Math.round((a[1]+Math.sin(t)*r)*1000)/1000])}
+pc.addEventListener('pointerup',()=>{if(drag&&drag.m==='box')finishBox();if(drag&&drag.m==='mvall')chg();if(drag&&drag.m==='circ'){const a=drag.a,r=Math.hypot(drag.b[0]-a[0],drag.b[1]-a[1]);if(r>.2){const N=Math.max(16,Math.min(96,Math.round(r*12))),q=[];for(let k=0;k<N;k++){const t=k/N*2*Math.PI;q.push([Math.round((a[0]+Math.cos(t)*r)*1000)/1000,Math.round((a[1]+Math.sin(t)*r)*1000)/1000])}
   if(tool==='circ')M.areas.push({name:'Área '+(M.areas.length+1),pts:q,wet:0,kind:$('ak').value,wh:g('bh'),id:uid()});else q.forEach((p,i)=>M.walls.push({a:p,b:q[(i+1)%N]}));chg()}}
  if(drag&&drag.m==='rect'){const a=drag.a,b=drag.b;if(Math.abs(a[0]-b[0])>.3&&Math.abs(a[1]-b[1])>.3){const q=[[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]];
   if(tool==='rect')M.houses.push({name:'Casa',pts:q,h:M.H,roof:true});else M.areas.push({name:'Área '+(M.areas.length+1),pts:q,wet:0,kind:$('ak').value,wh:g('bh'),id:uid()});chg()}}
  if(drag&&drag.m==='mv')chg();drag=null});
 pc.addEventListener('wheel',e=>{e.preventDefault();const b=pc.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,w=S2W(px,py),k=Math.max(3,Math.min(400,view.k*Math.exp(-e.deltaY*.0015)));view.k=k;view.x=px-w[0]*k;view.y=py-w[1]*k},{passive:false});
-addEventListener('keydown',e=>{if(typedKey(e)){e.preventDefault();return}if(e.key==='Escape')endTmp();if((e.key==='Delete'||e.key==='Backspace')&&sel&&document.activeElement.tagName==='BODY')del(sel);if(e.key==='Enter'&&tool==='wall')endTmp();if(e.key==='Enter'&&tool==='pipe')finPipe(0)});
+addEventListener('keydown',e=>{const inp=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&!inp){const k=e.key.toLowerCase();if(k==='z'){e.shiftKey?redo():undo();e.preventDefault();return}if(k==='y'){redo();e.preventDefault();return}if(k==='a'&&(tool==='sel'||tool==='box')){selAll();e.preventDefault();return}}
+  if(typedKey(e)){e.preventDefault();return}
+  if(e.key==='Escape'){if(tmp.length)endTmp();else{msel=[];sel=null;ui()}}
+  if(!inp&&(e.key==='Delete'||e.key==='Backspace')){if(msel.length>1){delMulti();e.preventDefault()}else if(sel){del(sel);e.preventDefault()}}
+  if(!inp&&msel.length&&e.key.indexOf('Arrow')===0){const st=(parseFloat($('gs').value)||.1)*(e.shiftKey?10:1),d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(d){msel.forEach(r=>moveRef(r,d[0],d[1]));chg();e.preventDefault()}}
+  if(e.key==='Enter'&&tool==='wall')endTmp();if(e.key==='Enter'&&tool==='pipe')finPipe(0)});
 document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tools button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tool=b.dataset.t;endTmp();ctxOpts()});
 const pzoom=f=>{const w=pc.clientWidth/2,h=pc.clientHeight/2,c=S2W(w,h),k=Math.max(3,Math.min(400,view.k*f));view.k=k;view.x=w-c[0]*k;view.y=h-c[1]*k};
 $('pzi').onclick=()=>pzoom(1.3);$('gz').onclick=()=>{const g=parseFloat($('gs').value)||.1;if(view.k<8/g)pzoom(8/g/view.k)};$('pzo').onclick=()=>pzoom(1/1.3);$('pzf').onclick=()=>fit();
@@ -300,8 +337,13 @@ function drawPlan(){const w=pc.clientWidth,h=pc.clientHeight;dpr=Math.min(device
  S_().forEach((o,i)=>{const s=W2S(o.x,o.z),on=sel&&sel.t==='s'&&sel.i===i;if(o.t==='p'){ctx.fillStyle='#1f4e8c';ctx.fillRect(s[0]-16,s[1]-11,32,22);ctx.strokeStyle=on?'#ffb400':'#fff';ctx.lineWidth=2;ctx.strokeRect(s[0]-16,s[1]-11,32,22);ctx.fillStyle='#fff';ctx.fillText('BOMBA',s[0],s[1]+4)}
   else{ctx.beginPath();ctx.arc(s[0],s[1],12,0,6.283);ctx.fillStyle='#17a2d8';ctx.fill();ctx.strokeStyle=on?'#ffb400':'#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('ÁGUA',s[0],s[1]+4)}});
  if(tmp.length){ctx.strokeStyle='#ffb400';ctx.lineWidth=2;ctx.beginPath();tmp.concat([mw]).forEach((p,i)=>{const s=W2S(p[0],p[1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.stroke();const l=tmp[tmp.length-1];lbl(nb?'digitado: '+nb+' m  (Enter)':f2(Math.hypot(mw[0]-l[0],mw[1]-l[1]))+' m',mw[0],mw[1]-.5,'#b07a00')}
+ if(drag&&drag.m==='box'){const a=W2S(drag.a[0],drag.a[1]),b=W2S(drag.b[0],drag.b[1]);ctx.fillStyle='rgba(42,125,225,.12)';ctx.strokeStyle='#2a7de1';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);ctx.setLineDash([])}
  if(drag&&drag.m==='circ'){const c=W2S(drag.a[0],drag.a[1]),rw=Math.hypot(drag.b[0]-drag.a[0],drag.b[1]-drag.a[1]);ctx.strokeStyle='#ffb400';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c[0],c[1],rw*k,0,6.283);ctx.stroke();lbl('raio '+f2(rw)+' m · Ø '+f2(rw*2)+' m',drag.a[0],drag.a[1],'#b07a00')}
  if(drag&&drag.m==='rect'){const a=W2S(drag.a[0],drag.a[1]),b=W2S(drag.b[0],drag.b[1]);ctx.strokeStyle='#ffb400';ctx.lineWidth=2;ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);lbl(f2(Math.abs(drag.b[0]-drag.a[0]))+' × '+f2(Math.abs(drag.b[1]-drag.a[1]))+' m',(drag.a[0]+drag.b[0])/2,(drag.a[1]+drag.b[1])/2,'#b07a00')}
+ if(msel.length>1){ctx.save();ctx.strokeStyle='#ffb400';ctx.fillStyle='rgba(255,180,0,.18)';msel.forEach(r=>{const o=r.o;ctx.lineWidth=3;
+  if(r.t==='h'||r.t==='v'||r.t==='s'||r.t==='tp'){const s=W2S(o.x,o.z);ctx.beginPath();ctx.arc(s[0],s[1],14,0,6.283);ctx.fill();ctx.stroke()}
+  else if(r.t==='w'){const A=W2S(o.a[0],o.a[1]),B=W2S(o.b[0],o.b[1]);ctx.lineWidth=Math.max(7,.2*k+4);ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.globalAlpha=1}
+  else{const ln=r.t==='pi'||r.t==='di';ctx.beginPath();o.pts.forEach((q,j)=>{const s=W2S(q[0],q[1]);j?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});if(!ln){ctx.closePath();ctx.fill()}ctx.lineWidth=ln?6:3;ctx.globalAlpha=ln?.55:1;ctx.stroke();ctx.globalAlpha=1}});ctx.restore()}
  if(!document.body.classList.contains('cl')){ctx.textAlign='right';ctx.fillStyle=dark?'#cfd8d2':'#394540';ctx.fillText('x '+f2(mw[0])+' m · z '+f2(mw[1])+' m · grade '+f2(gs)+' m'+(st>gs+1e-9?' (aproxime ou use 🔍 Ver grade para ver as linhas de '+f2(gs)+' m)':''),w-8,h-8);ctx.textAlign='center'}
  // legenda
  const sc=[...new Set(M.valves.map(v=>v.s))].sort((a,b)=>a-b),it=[['Tubulação geral',SS[0]]].concat(sc.map(s=>['Setor '+s,SS[s]])),bh=it.length*15+8;ctx.textAlign='left';ctx.fillStyle=dark?'rgba(30,36,33,.9)':'rgba(255,255,255,.9)';ctx.fillRect(8,h-bh-8,112,bh);
@@ -314,7 +356,7 @@ function stats(){const use=usable();let h='<table><tr><th>Setor</th><th>Emiss.</
  $('sm').innerHTML=sumHtml();$('leg').innerHTML=legHtml();renderBud();$('tb').innerHTML=h+'</table><p class="m">'+(S_().length?'Vazão útil das fontes (somadas): '+f1(use)+' L/min':'<b class="bad">Sem fonte de água: adicione bomba ou ponto de água.</b>')+'</p>';
  const o=[...new Set(M.valves.map(v=>v.s))].sort((a,b)=>a-b),key=o.join();if(key!==akey){akey=key;$('as').innerHTML=o.map(s=>'<label style="color:'+SS[s]+';display:flex;gap:3px;align-items:center"><input type="checkbox" data-s="'+s+'" '+(act[s]===undefined?(act[s]=true,'checked'):(act[s]?'checked':''))+'> Setor '+s+'</label>').join('')||'<span class="m">Adicione válvulas.</span>';$('as').querySelectorAll('input').forEach(c=>c.onchange=()=>act[c.dataset.s]=c.checked)}}
 function secSel(v,id,geral){return'<select id="'+id+'">'+(geral?'<option value="0"'+(v===0?' selected':'')+'>Geral</option>':'')+[1,2,3,4,5,6,7,8].map(s=>'<option'+(s===v?' selected':'')+'>'+s+'</option>').join('')+'</select>'}
-function ui(){const el=$('info'),h=sel;if(!h){el.innerHTML='<p class="m">Use “Selecionar” e toque em um item.</p>';return}let x='';
+function ui(){const el=$('info');if(msel.length<=1){const r0=sel?refOf(sel):null;msel=r0?[r0]:[]}if(msel.length>1){multiUI(el);return}const h=sel;if(!h){el.innerHTML='<p class="m">Use “Selecionar” e toque em um item.</p>';return}let x='';
  if(h.t==='h'){const o=M.heads[h.i];if(!o){sel=null;return ui()}x='<label>Ângulo de abertura: <b id="arl">'+Math.round(o.arc)+'°</b> (ou arraste as alças amarelas na planta; Shift = 1°)</label><input type="range" id="arr" min="5" max="360" step="1" value="'+Math.round(o.arc)+'" style="width:100%"><div class="bar" id="ab">'+[90,120,180,270,360].map(v=>'<button data-a="'+v+'" class="'+(v===o.arc?'on':'')+'">'+v+'°</button>').join('')+'</div><label>Direção '+Math.round(o.dir)+'° (0=leste, 90=sul/frente)</label><input type="range" id="dr" min="0" max="359" value="'+Math.round(o.dir)+'" style="width:100%"><div class="bar"><label>Raio</label><input type="number" id="hr" value="'+o.r+'" step="0.5"><label>Setor</label>'+secSel(o.s,'hs')+'</div>'}
  else if(h.t==='v')x='<div class="bar"><label>Setor da válvula</label>'+secSel(M.valves[h.i].s,'vs')+'</div>';
  else if(h.t==='s'){const o=S_()[h.i];if(!o){sel=null;return ui()}x='<div class="bar"><label>Tipo</label><select id="stt"><option value="p"'+(o.t==='p'?' selected':'')+'>Bomba</option><option value="w"'+(o.t==='w'?' selected':'')+'>Ponto de água (sem bomba)</option></select><label>Vazão (L/min)</label><input type="number" id="sq" value="'+o.q+'"></div><p class="m">Todas as fontes alimentam a tubulação geral juntas. Pode haver várias bombas, vários pontos de água, ou só pontos de água.</p>'}
@@ -326,13 +368,13 @@ function ui(){const el=$('info'),h=sel;if(!h){el.innerHTML='<p class="m">Use “
  else if(h.t==='pp'||h.t==='pi'){const pp=P_()[h.i];if(!pp){sel=null;return ui()}x='<div class="bar"><label>Tubulação</label>'+secSel(pp.s,'ps',1)+'</div><p class="m">Comprimento: '+f1(plen(pp.pts))+' m. Arraste vértices ou o trecho. Duplo-clique no trecho cria vértice.</p>'}
  if(h.t==='di'){const d=M.drips[h.i];if(!d){sel=null;return ui()}x='<p class="m">'+(d.t==='gotej'?'Linha de gotejamento':d.t==='perf'?'Tubo perfurado suspenso':'Mangueira porosa')+' · '+f1(plen(d.pts))+' m · '+f1(plen(d.pts)*dripQ(d.t))+' L/min</p>'}
  el.innerHTML=x+'<div class="bar"><button id="dl" class="stop">Excluir</button></div>';$('dl').onclick=()=>del(sel);
- if(h.t==='h'){const o=M.heads[h.i];el.querySelectorAll('#ab button').forEach(b=>b.onclick=()=>{o.arc=+b.dataset.a;chg()});$('arr').oninput=e=>{o.arc=+e.target.value;$('arl').textContent=o.arc+'°';dirty=true;stats()};$('dr').oninput=e=>{o.dir=+e.target.value;dirty=true};$('hr').oninput=e=>{o.r=+e.target.value||5;dirty=true};$('hs').onchange=e=>{o.s=+e.target.value;chg()}}
+ if(h.t==='h'){const o=M.heads[h.i];el.querySelectorAll('#ab button').forEach(b=>b.onclick=()=>{o.arc=+b.dataset.a;chg()});$('arr').oninput=e=>{o.arc=+e.target.value;$('arl').textContent=o.arc+'°';dirty=true;stats()};$('dr').oninput=e=>{o.dir=+e.target.value;dirty=true};$('hr').oninput=e=>{o.r=+e.target.value||5;dirty=true};$('hs').onchange=e=>{o.s=+e.target.value;chg()};$('arr').onchange=$('dr').onchange=$('hr').onchange=()=>chg()}
  if(h.t==='ap'||h.t==='wp'||h.t==='hp')$('rdb').onclick=()=>roundCorner(h,parseFloat($('rdv').value)||1);
- if(h.t==='hs'){const o=M.houses[h.i];$('hn').oninput=e=>{o.name=e.target.value;dirty=true};$('hh2').onchange=e=>{o.h=parseFloat(e.target.value)||M.H;chg()};$('hr2').onchange=e=>{o.roof=e.target.checked;chg()};$('rdH').onclick=()=>{roundAll(o,parseFloat($('rdh').value)||1);chg()}}if(h.t==='v')$('vs').onchange=e=>{M.valves[h.i].s=+e.target.value;chg()};
- if(h.t==='s'){const o=S_()[h.i];$('stt').onchange=e=>{o.t=e.target.value;chg()};$('sq').oninput=e=>{o.q=+e.target.value||0;stats()}}
+ if(h.t==='hs'){const o=M.houses[h.i];$('hn').oninput=e=>{o.name=e.target.value;dirty=true};$('hn').onchange=()=>chg();$('hh2').onchange=e=>{o.h=parseFloat(e.target.value)||M.H;chg()};$('hr2').onchange=e=>{o.roof=e.target.checked;chg()};$('rdH').onclick=()=>{roundAll(o,parseFloat($('rdh').value)||1);chg()}}if(h.t==='v')$('vs').onchange=e=>{M.valves[h.i].s=+e.target.value;chg()};
+ if(h.t==='s'){const o=S_()[h.i];$('stt').onchange=e=>{o.t=e.target.value;chg()};$('sq').oninput=e=>{o.q=+e.target.value||0;stats()};$('sq').onchange=()=>chg()}
  if(h.t==='pp'||h.t==='pi')$('ps').onchange=e=>{P_()[h.i].s=+e.target.value;chg()};
- if(h.t==='a'){$('an').oninput=e=>{M.areas[h.i].name=e.target.value};$('akk').onchange=e=>{const a=M.areas[h.i];a.kind=e.target.value;if(a.kind==='e'&&!a.wh)a.wh=g('bh');chg();ui()};if($('awh'))$('awh').onchange=e=>{M.areas[h.i].wh=parseFloat(e.target.value)||.8;chg()};$('rdA').onclick=()=>{roundAll(M.areas[h.i],parseFloat($('rda').value)||1);chg()};$('au').onclick=()=>{genIrr(M.areas[h.i],$('am').value,+$('as2').value);chg()}}}
-['pq','wq','pf'].forEach(i=>$(i).oninput=stats);$('hh').oninput=e=>{M.H=+e.target.value};
+ if(h.t==='a'){$('an').oninput=e=>{M.areas[h.i].name=e.target.value};$('an').onchange=()=>chg();$('akk').onchange=e=>{const a=M.areas[h.i];a.kind=e.target.value;if(a.kind==='e'&&!a.wh)a.wh=g('bh');chg();ui()};if($('awh'))$('awh').onchange=e=>{M.areas[h.i].wh=parseFloat(e.target.value)||.8;chg()};$('rdA').onclick=()=>{roundAll(M.areas[h.i],parseFloat($('rda').value)||1);chg()};$('au').onclick=()=>{genIrr(M.areas[h.i],$('am').value,+$('as2').value);chg()}}}
+['pq','wq','pf'].forEach(i=>$(i).oninput=stats);$('hh').oninput=e=>{M.H=+e.target.value};$('hh').onchange=()=>chg();
 $('ex').onclick=example;$('clr').onclick=clearAll;$('fit').onclick=fit;$('rise').onclick=()=>{rise=0;riseT=1};$('ar2').onclick=()=>autoRoute(false);
 $('fin').onclick=()=>{if(tool==='pipe')finPipe(0);else if(tool==='area'||tool==='house')fin();else endTmp()};
 $('ti').oninput=e=>{M.title=e.target.value;chg()};$('cl').oninput=e=>{M.client=e.target.value;chg()};$('rg').onchange=e=>{M.range=e.target.checked;chg()};
@@ -385,6 +427,7 @@ $('tgo').onclick=()=>{const F=T_('tf'),D=T_('td'),c=T_('tc'),W1=T_('tw1'),W2=T_(
  if($('tl').checked){const cw=Math.min(parseFloat($('tcw').value)||5,x1-x0-1),cd=Math.min(parseFloat($('tcd').value)||6,z1-z0-1);hp=[[x0,z0],[x1,z0],[x1,z1-cd],[x1-cw,z1-cd],[x1-cw,z1],[x0,z1]]}
  else{hp=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];const rh=T_('rh');if(rh>0){const q=filletPts(hp,2,rh,false);if(q)hp=[hp[0],hp[1],...q,hp[3]]}}
  M.houses.push({name:'Casa',pts:hp,h:M.H,roof:true});sel=null;chg();fit();toast('Lote de esquina criado. Desenhe os jardins (Área) e coloque bomba, válvulas e aspersores.')};
+$('undo').onclick=undo;$('redo').onclick=redo;
 function ctxOpts(){document.querySelectorAll('[data-tools]').forEach(e=>{e.style.display=e.dataset.tools.split(' ').includes(tool)?'':'none'})}
 function tab(n){document.querySelectorAll('#side .pn').forEach(e=>{e.style.display=e.id==='p_'+n?'':'none'});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===n))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
@@ -516,7 +559,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
 const PJ=document.getElementById('proj');
 if(PJ){M=norm(JSON.parse(PJ.textContent));document.body.classList.add('cl');tool='hand';$('ttl').textContent=M.title||'Projeto de irrigação automática';$('sub').textContent=(M.client?'Cliente: '+M.client+' · ':'')+'Planta com a ligação da tubulação e 3D. Arraste para girar, role para aproximar.';$('cy').textContent='▶ Demonstrar irrigação'}
 else{try{const s=localStorage.getItem('irr_model');if(s){const m=JSON.parse(s);if(m&&m.walls&&m.areas&&m.heads)M=norm(m);else throw 0}else throw 0}catch(e){example()}}
-$('hh').value=M.H||3;$('ti').value=M.title||'';$('cl').value=M.client||'';$('rg').checked=M.range!==false;buildCfg();$('bdi').value=M.bud.bdi;$('vh').value=M.bud.vh;$('sim').value=M.bud.sim||1;$('bs').checked=M.bud.show!==false;$('bd').checked=!!M.bud.det;stats();ui();fit();requestAnimationFrame(loop);setLbt();ctxOpts();tab(document.body.classList.contains('cl')?'apr':'item');if(document.body.classList.contains('cl'))tourGo(0);
+$('hh').value=M.H||3;$('ti').value=M.title||'';$('cl').value=M.client||'';$('rg').checked=M.range!==false;buildCfg();$('bdi').value=M.bud.bdi;$('vh').value=M.bud.vh;$('sim').value=M.bud.sim||1;$('bs').checked=M.bud.show!==false;$('bd').checked=!!M.bud.det;stats();ui();fit();requestAnimationFrame(loop);setLbt();ctxOpts();histPush();histUI();tab(document.body.classList.contains('cl')?'apr':'item');if(document.body.classList.contains('cl'))tourGo(0);
 </script>
 </body>
 </html>
